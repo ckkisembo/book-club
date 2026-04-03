@@ -1,0 +1,92 @@
+<%- include('partials/header.ejs') %>
+
+<div class="container px-4 py-5">
+  <%# Book card at top %>
+  <div class="card mb-5 shadow-sm">
+    <div class="row g-0">
+      <div class="col-md-3">
+        <% if (book.cover_i) { %>
+          <img src="https://covers.openlibrary.org/b/id/<%= book.cover_i %>-L.jpg"
+            class="img-fluid rounded-start h-100" style="object-fit: cover;" alt="<%= book.title %>">
+        <% } else { %>
+          <div class="bg-secondary h-100 rounded-start d-flex align-items-center justify-content-center">
+            <span class="text-white">No Cover</span>
+          </div>
+        <% } %>
+      </div>
+      <div class="col-md-9">
+        <div class="card-body">
+          <h3 class="card-title"><%= book.title %></h3>
+          <p class="card-text text-muted"><%= book.author %></p>
+          <p class="card-text"><%= book.summary || 'No summary available' %></p>
+          <p class="card-text">
+            <small class="text-body-secondary">
+              Added: <%= new Date(book.date_added).toLocaleDateString('en-GB') %>
+            </small>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="pb-2 border-bottom mb-4">Member Reviews</h4>
+
+  <% if (reviews.length === 0) { %>
+    <p class="text-muted fst-italic">No reviews yet for this book.</p>
+  <% } else { %>
+
+    <%# Dropdown to select reviewer %>
+    <div class="mb-4 col-md-6">
+      <label for="reviewerSelect" class="form-label fw-semibold">Select a reviewer:</label>
+      <select class="form-select" id="reviewerSelect" onchange="showReview(this.value)">
+        <option value="">-- choose a member --</option>
+        <% reviews.forEach((review, index) => { %>
+          <option value="<%= index %>">
+            <%= review.first_name.charAt(0).toUpperCase() + review.first_name.slice(1) %>
+            <%= review.last_name.charAt(0).toUpperCase() + review.last_name.slice(1) %>
+            - <%= review.rating %>/5
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <%# Review cards — all hidden by default, shown on dropdown select %>
+    <% reviews.forEach((review, index) => { %>
+      <div id="review-<%= index %>" class="card shadow-sm mb-3" style="display:none; max-width: 600px;">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="card-subtitle text-muted">
+              <%= review.first_name.charAt(0).toUpperCase() + review.first_name.slice(1) %>
+              <%= review.last_name.charAt(0).toUpperCase() + review.last_name.slice(1) %>
+            </h6>
+            <small class="text-body-secondary">
+              <%= new Date(review.date_rated).toLocaleDateString('en-GB') %>
+            </small>
+          </div>
+          <p class="card-text mb-2">
+            <span class="text-warning fw-semibold"><%= review.rating %>/5</span>
+          </p>
+          <p class="card-text"><%= review.review %></p>
+        </div>
+      </div>
+    <% }) %>
+
+  <% } %>
+
+  <a href="/library" class="btn btn-outline-secondary mt-3">← Back to Library</a>
+
+</div>
+
+<script>
+  function showReview(index) {
+    // Hide all review cards
+    document.querySelectorAll('[id^="review-"]').forEach(card => {
+      card.style.display = 'none';
+    });
+    // Show selected one
+    if (index !== '') {
+      document.getElementById('review-' + index).style.display = 'block';
+    }
+  }
+</script>
+<%- include('partials/footer.ejs') %>

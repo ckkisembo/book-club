@@ -1,0 +1,50 @@
+<%- include('partials/header.ejs') %>
+<div class="container px-4 py-5">
+    <% if (locals.bookDetails && bookDetails.data) { %>
+
+    <% if (bookDetails.success) { %>
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert" data-bs-autohide="true" data-bs-delay="3000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <%= bookDetails.message %>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>     
+    <% } %>
+    
+    <div class="card mb-3" style="max-width: 540px;">
+        <div class="row g-0">
+            <div class="col-md-4">
+                <% if (bookDetails.data.cover_i) { %>
+                <img src="https://covers.openlibrary.org/b/id/<%=bookDetails.data.cover_i %>-L.jpg"  class="img-fluid rounded-start" alt="<%= bookDetails.title %>">
+                <% } %>
+            </div>
+            <div class="col-md-8">                    
+                <div class="card-body">
+                    <h5 class="card-title"><%= bookDetails.data.title %></h5>
+                    <p class="card-text"><%= bookDetails.data.summary %></p>
+                    <p class="card-text"><small class="text-body-secondary"><%= bookDetails.data.author_name %></small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+    <% if (locals.error) { %>
+        <div id="tag-error" class="alert alert-danger">
+            <p class="card-text"><%= error %></p>
+        </div>    
+    <% } %>
+</div>
+
+<script>
+    const toastE1 = document.getElementById('successToast');
+    if (toastE1) {
+        const toast = new bootstrap.Toast(toastE1);
+        toast.show()
+    }
+</script>
+
+<%- include('partials/footer.ejs') %>

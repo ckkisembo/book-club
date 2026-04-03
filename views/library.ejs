@@ -1,0 +1,151 @@
+<%- include('partials/header.ejs') %>
+
+<div class="px-4 pt-5 my-3 text-center"> 
+  <h1 class="display-4 fw-bold text-body-emphasis">Next Chapter Library</h1> 
+  <div class="col-lg-8 mx-auto"> 
+    <p class="lead mb-2">This is the our library of recommended books; you can arrange them either in order of highest rating or most recently added. There are four recommended books per page, and for each book, the title, book summary, the date added, and options to edit or remove book are included.</p>
+    <p class="lead mb-3">When you click book title, additional book details including the recommender, their personal review and possibly an open library review/rating will be displayed.</p> 
+    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-3"> 
+      <a href="/library?sort=recency&page=1" 
+        class="btn btn-lg px-4 me-sm-3 <%= sort === 'recency' ? 'btn-primary' : 'btn-outline-primary' %>">
+        Recency
+      </a>  
+      <a href="/library?sort=rating&page=1" 
+        class="btn btn-lg px-4 <%= sort === 'rating' ? 'btn-warning' : 'btn-outline-warning' %>">
+        Rating
+      </a>       
+    </div> 
+  </div>    
+</div>
+
+<%# Error %>
+<% if (locals.error) { %>
+  <div class="alert alert-danger mx-4"><%= error %></div>
+<% } %>
+<div class="flex-grow-1">
+  <div class="row row-cols-1 row-cols-md-2 g-4 py-5">
+    <% if (books.length === 0) { %>
+    <div class="col">
+      <p class="text-muted">No books in the library yet.</p>
+    </div>
+    <% } %>
+
+    <% books.forEach(book => { %>
+      <div class="col">
+        <div class="card mb-3" style="max-width: 540px;">
+          <div class="row g-0">
+            <div class="col-md-4">
+              <% if (book.cover_i) { %>
+                <img src="https://covers.openlibrary.org/b/id/<%= book.cover_i %>-L.jpg" class="img-fluid rounded-start" alt="book cover">           
+              <% } else { %>
+                <div class="bg-secondary h-100 rounded-start d-flex align-items-center justify-content-center">
+                    <span class="text-white">No Cover</span>
+                </div>
+                <% } %>          
+            </div>
+            <div class="col-md-8">
+              <div class="card-body">
+                <% if (locals.memberDetails && memberDetails.data) { %>
+                  <h5 class="card-title">
+                    <a href="/reviews/<%= book.id %>" class="text-decoration-none"><%= book.title %>                                  
+                    </a>
+                  </h5>             
+                <% } else { %>
+                  <h5 class="card-title text-muted" title="Sign in to view details">
+                    <%= book.title %> 🔒
+                  </h5>
+                <% } %>
+                <p class="card-text"><%= getFirstParagraph(book.summary) %></p>
+                <p class="card-text">
+                  <small class="text-body-secondary">
+                    Added: <%= new Date(book.date_added).toLocaleDateString('en-GB') %>
+                  </small>
+                </p>
+                <% if (book.ol_rating) { %>
+                <p class="card-text mb-1">
+                  <small class="text-muted">
+                    Open Library:
+                    <span class="text-warning fw-semibold"><%= book.ol_rating %>/5</span>
+                  </small>
+                </p>
+                <% } %> 
+                <%# Member average rating %>
+                <p class="card-text mb-1">
+                  <small class="text-muted">
+                    Members:
+                    <% if (book.member_avg_rating) { %>
+                      <span class="text-success fw-semibold"><%= book.member_avg_rating %>/5</span>
+                      <span class="text-muted">(<%= book.rating_count %> <%= book.rating_count == 1 ? 'rating' : 'ratings' %>)</span>
+                    <% } else { %>
+                      <span class="fst-italic">no ratings yet</span>
+                    <% } %>
+                  </small>
+                </p>
+                
+                <% if (locals.memberDetails && memberDetails.data) { %>
+                  <% if (book.reader_id == memberDetails.data.id) { %>
+                    <%# Only show remove button if this reader added the book %>
+                    <div>
+                      <a href="/?bookId=<%= book.id %>#getting-started" class="btn btn-primary">Rate</a>                      
+                      <form action="/delete/<%= book.id %>" method="post" class="d-inline"
+                        onsubmit="return confirm('Are you sure you want to remove this book?')">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                      </form>
+                    </div>               
+                  <% } else {%>
+                    <%# Other signed in readers see edit only — can rate but not remove %>
+                    <a href="/?bookId=<%= book.id %>#getting-started" class="btn btn-primary btn-sm">Rate</a>
+                    <button class="btn btn-danger btn-sm" disabled title="Only the recommender can remove this book">
+                      Remove
+                    </button>               
+                  <% } %>             
+                <% } else { %>
+                  <%# Not signed in %>
+                  <small class="text-muted fst-italic">Sign in to rate or remove a book</small>
+                <% } %>            
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  
+    <% }) %>
+  <div>
+</div>
+  
+<nav aria-label="Library pagination" class="my-4">
+  <ul class="pagination pagination-lg">
+    <!-- <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+      <a href="/library?sort=<%= sort %>&page=<%= currentPage - 1 %>" class="page-link">Previous</a>
+    </li> -->
+    <% for( let i = 1; i <= totalPages; i++ ) { %>
+      <li class="page-item <%= currentPage === i ? 'active' : '' %>" >
+        <a class="page-link" href="/library?sort=<%= sort %>&page=<%= i %>"><%= i %></a>
+      </li>    
+    <% } %>   
+    
+    <!-- <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+      <a class="page-link" href="/library?sort=<%= sort %>&page=<%= currentPage + 1 %>">Next</a>
+    </li> -->
+  </ul>
+</nav>
+
+<% if (locals.deleted) { %>
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="deletedToast" class="toast align-items-center text-bg-danger border-0" 
+      role="alert" data-bs-autohide="true" data-bs-delay="3000">
+      <div class="d-flex">
+        <div class="toast-body">Book successfully removed from library.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const deletedToast = document.getElementById('deletedToast');
+    if (deletedToast) {
+      const toast = new bootstrap.Toast(deletedToast);
+      toast.show();
+    }
+  </script>
+<% } %>
+
+<%- include('partials/footer.ejs') %>

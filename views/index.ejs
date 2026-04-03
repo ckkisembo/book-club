@@ -1,0 +1,201 @@
+<%- include('partials/header.ejs') %>
+<div class="container row">
+  <div class="col-lg-6 px-4 py-3 my-3 text-center">   
+    <h1 class="display-5 fw-bold text-body-emphasis">Next Chapter</h1> <div class="col-lg-6 mx-auto"> 
+      <p class="lead mb-4">Welcome, Readers!</p> 
+      <p class="lead mb-4">We are compiling a record of the books you have recommended to fellow readers since Next Chapter's inception.</p>
+      <p class="lead mb-4">Please continue to recommend books for the library, and also share your ratings/reviews of the books!</p>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">         
+        <a href="/library" class="btn btn-dark btn-lg px-4">browse library</a> 
+      </div> 
+    </div> 
+  </div>
+  <div class="col-lg-6 px-4 py-3 my-3"> 
+    <h2 class="text-body-emphasis-bold lh-1 mb-3">Instructions to Readers</h2> 
+    <p class="lead card-text">To <strong> add a book to the library or give a rating</strong> , you need to be a <strong>member</strong> of NextChapter, if you are <strong><em>not</em></strong> yet a member <strong>, join</strong>!</p>
+    <p class="lead card-text">You do <strong>not</strong> need to <strong>join</strong>  to access and browse the library.</p>
+    <p class="lead card-text">If you are a member, you are at liberty to <strong>add a rating</strong> to any book in the library even if you did <strong>not</strong> recommend the book to readers!</p>
+    <p class="lead card-text">You will receive a message when you <strong>successfully add a book</strong> to the library or <strong>submit a review</strong>.</p>
+    <p class="lead card-text">The reader <strong><em>who recommended the book</em></strong> is the only one who can <strong><em>remove</em></strong> it.</p>    
+  </div>
+</div>
+<div class="container px-4 py-5" id="getting-started"> 
+  <h3 class="pb-2 border-bottom">Getting Started</h3> 
+  <div class="row g-4 py-5 row-cols-1 row-cols-lg-3"> 
+    <div class="feature col">       
+      <form class= "p-4 p-md-5 border rounded-3 bg-body-tertiary" action="/library" method="post" autocomplete="off">
+          <input type="hidden" name="readerId"
+            value="<%= locals.memberDetails && memberDetails.data ? memberDetails.data.id : '' %>">
+          <div class="mb-3">
+              <label for="titleInput" class="label">Book Title</label>
+              <input type="text" class="form-control" name="title" id="titleInput" placeholder="enter the title of book">
+          </div>
+          <div class="mb-3">
+              <label for="authorInput" class="label">Book Author</label>
+              <input type="text" class="form-control" name="author" id="authorInput" placeholder="enter the author of book">
+          </div>
+          <div class="mb-3">
+              <label for="dateInput" class="label">Date Added</label>
+              <input type="date" class="form-control" name="dateAdded" id="dateInput" placeholder="date the book is added to library">
+          </div>   
+          <div class="mb-3">
+              <button type="submit" class="w-100 btn btn-lg btn-info mb-3">RECOMMEND BOOK</button>
+          </div>
+      </form>      
+    </div> 
+    <div class="feature col"> 
+      <% if (locals.mode && locals.memberDetails && memberDetails.data) { %>
+      <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="readerToast" class="toast align-items-center text-bg-success border-0" role="alert" data-bs-autohide="true" data-bs-delay="3000">
+          <div class="d-flex">
+            <div class="toast-body">
+              <%= memberDetails.message %>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+      <% } %>
+      <div>   
+        <!-- DEBUG mode value: <%= locals.mode %> -->  
+         <form class= "p-4 p-md-5 border rounded-3 bg-body-tertiary" action="/" method="post" autocomplete="off">              
+            <div class="mb-3">
+                <label for="titleInput" class="label">Reader First_Name</label>
+                <input type="text" class="form-control" name="firstName" id="titleInput" placeholder="enter member's first name" 
+                        value="<%= locals.memberDetails && memberDetails.data ? memberDetails.data.first_name : '' %>" autocomplete="off" required>
+            </div>
+            <div class="mb-3">
+                <label for="authorInput" class="label">Reader Last_Name </label>
+                <input type="text" class="form-control" name="lastName" id="authorInput" placeholder="enter member's last name" 
+                        value="<%= locals.memberDetails && memberDetails.data ? memberDetails.data.last_name : '' %>" autocomplete="off" required>
+            </div>                                    
+            <div class="mb-2">
+              <label for="dateInput" class="form-label text-muted">
+                <%= locals.mode === 'join' ? 'Date Joined' : 'Member Since' %>
+              </label>
+              <input type="date"  class="form-control" disabled name="dateJoined" id="dateInput" 
+                value= "<%= 
+                  locals.mode === 'join'
+                   ? new Date().toISOString().split('T')[0]
+                   : (locals.memberDetails && memberDetails.data 
+                    ? new Date(memberDetails.data.date_joined).toISOString().split('T')[0]
+                   : '' )
+                  %>" 
+                style="<%= 
+                  locals.mode === 'join' 
+                    ? '' 
+                    : (locals.memberDetails && memberDetails.data 
+                        ? ''
+                        : 'visibility: hidden;')
+                %>" autocomplete="off">                  
+            </div>               
+            <div class="mb-3 d-grid gap-2">    
+              <% if (!locals.mode || locals.mode === 'join') { %>
+                <%# Highlight Join button when arriving via join link %>
+                <button type="submit" name="mode" value="join" 
+                  class="btn btn-lg <%= locals.mode === 'join' ? 'btn-success' : 'btn-outline-success' %>">
+                  Join
+                </button>
+                <button type="submit" name="mode" value="existing" 
+                  class="btn btn-lg <%= locals.mode === 'existing' ? 'btn-warning' : 'btn-outline-warning' %>">
+                  Already a Member
+                </button>               
+              <% } else {%>  
+                <%# Highlight Member button when arriving via member link %>
+                <button type="submit" name="mode" value="existing"
+                  class="btn btn-lg btn-warning">
+                  Already a Member
+                </button>
+                <button type="submit" name="mode" value="join"
+                  class="btn btn-lg btn-outline-success">
+                  Join
+                </button>
+              <% }  %>                    
+            </div>
+        </form>        
+      </div> 
+      <% if (locals.memberDetails && memberDetails.data) { %>
+        <div class="alert <%= memberDetails.message.includes('Welcome back') ? 'alert-info' : 'alert-success' %> mt-3">
+          <%= memberDetails.message %>
+        </div>
+      <% } %>
+      <%# Error %>
+      <% if (locals.error) { %>
+        <div class="alert alert-danger mt-3">
+          <%= error %>
+        </div>
+      <% } %>
+    </div> 
+    <div class="feature col"> 
+      <div>
+        <form class= "p-4 p-md-5 border rounded-3 bg-body-tertiary" action="/rating" method="post" autocomplete="off">
+          <input type="hidden" name="bookId" value="<%= locals.bookId || '' %>">  
+          <div class="mb-3">
+              <label for="titleInput" class="label">Book Title</label>
+                <input type="text" class="form-control" name="bookTitle" id="titleInput" placeholder="enter the title of book" 
+                  value="<%= locals.selectedBook ? selectedBook.title : (locals.ratingDetails && ratingDetails.data ? ratingDetails.data.book_title: '') %>" <%= locals.selectedBook ? 'readonly' : '' %> autocomplete="off">
+            </div>
+            <div class="mb-3">
+                <label for="authorInput" class="label">book Author</label>
+                <input type="text" class="form-control" name="bookAuthor" id="authorInput" placeholder="enter name of author" autocomplete="off"
+                  value="<%= locals.selectedBook ? selectedBook.author : (locals.ratingDetails && ratingDetails.data ? ratingDetails.data.book_author : '') %>" 
+                  <%= locals.selectedBook ? 'readonly' : '' %>>                      
+            </div>
+            <div class="mb-3">
+                <label for="ratingInput" class="label">Reader's Rating</label>
+                <input type="number" class="form-control" name="rating" id="ratingInput" placeholder="value from 1-5" min="1" max="5"
+                  value="<%= locals.ratingDetails && ratingDetails.data ? ratingDetails.data.rating : '' %>" autocomplete="off">
+            </div> 
+
+            <div class="mb-2" id="reviewSection">
+              <label for="reviewInput" class="label">Personal Review</label>
+              <textarea class="form-control" name="review" id="reviewInput" rows="2" placeholder="share your thoughts on the book" autocomplete="off" required><%= locals.ratingDetails && ratingDetails.data ? ratingDetails.data.review : '' %></textarea>                
+            </div>  
+            <div class="mb-3">
+                <button type="submit" class="w-100 btn btn-lg btn-primary mb-3">ADD A RATING</button>
+            </div>
+        </form>
+      </div> 
+    </div> 
+  </div> 
+</div>
+
+<%# Toast for rating %>
+<% if (locals.ratingDetails && ratingDetails.success) { %>
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="ratingToast" class="toast align-items-center text-bg-success border-0" role="alert" data-bs-autohide="true" data-bs-delay="3000">
+      <div class="d-flex">
+        <div class="toast-body"><%= ratingDetails.message %></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<%# Error or not found message %>
+<% if (locals.ratingDetails && !ratingDetails.success) { %>
+  <div class="alert alert-warning mt-2">
+    <%= ratingDetails.message %>
+  </div>
+<% } %>
+
+<script>
+  const toastEl = document.getElementById('readerToast');
+  if (toastEl) {
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+  }
+
+  document.getElementById('toggleReview').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('reviewSection').style.display = 'block';
+    this.style.display = 'none';
+  });
+  document.getElementById('hideReview').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('reviewSection').style.display = 'none';
+    document.getElementById('toggleReview').style.display = 'block';
+  });
+</script>
+
+<%- include('partials/footer.ejs') %>

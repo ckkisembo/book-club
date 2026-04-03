@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles.css">
+    <title>NextChapter</title>
+</head>
+<body>
+<header class="p-3 text-bg-dark"> 
+    <div class="container"> 
+        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start"> 
+            <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 text-white text-decoration-none"> 
+                <svg class="bi me-2" width="40" height="32" role="img" aria-label="Bootstrap"><use xlink:href="#bootstrap"></use></svg> 
+            </a> 
+            <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0"> 
+                <li><a href="/" class="nav-link px-2 text-secondary">Home</a></li> 
+                <li><a href="/library" class="nav-link px-2 text-white">library</a></li>                                 
+            </ul>            
+            <div class="d-flex align-items-center gap-2 text-end"> 
+                <a href="/?mode=join#getting-started" class="btn btn-outline-light me-2">Join</a> 
+                <a href="/?mode=existing#getting-started" class="btn btn-warning">Member</a> 
+                <%# Welcome message - only shows when member is signed in %> 
+                <% if (locals.memberDetails && memberDetails.data) { %>
+                <span class="text-success fw-semibold">
+                    Welcome, <%= memberDetails.data.first_name.charAt(0).toUpperCase() + memberDetails.data.first_name.slice(1) %>!
+                </span>
+                <% } %>
+                <div class="dropdown text-end"> 
+                    <a href="#" class="d-block link-body-emphasis text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"> 
+                        <%# Temporary debug — remove after fixing %>
+                        <% console.log("memberDetails in header:", locals.memberDetails) %>
+                        <%# Circle — green when signed in, grey when not %>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+                            <circle cx="20" cy="20" r="20" fill="<%= locals.memberDetails && memberDetails.data ? '#198754' : '#adb5bd' %>"/>
+                            <% if (locals.memberDetails && memberDetails.data) { %>
+                            <%# Show initials inside circle when signed in %>
+                            <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+                                fill="white" font-size="13" font-family="sans-serif" font-weight="bold">
+                                <%= memberDetails.data.first_name.charAt(0).toUpperCase() %><%= memberDetails.data.last_name.charAt(0).toUpperCase() %>
+                            </text>
+                            <% } %>
+                        </svg>
+                    </a> 
+                    <ul class="dropdown-menu text-small dropdown-menu-end">
+                        <% if (locals.memberDetails && memberDetails.data) { %>
+                            <li>
+                                <span class="dropdown-item-text text-muted">
+                                    <%= memberDetails.data.first_name.charAt(0).toUpperCase() + memberDetails.data.first_name.slice(1) %> 
+                                    <%= memberDetails.data.last_name.charAt(0).toUpperCase() + memberDetails.data.last_name.slice(1) %>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>                            
+                            <li><a class="dropdown-item text-danger" href="/signout">Sign Out</a></li>
+                        <% } else { %> 
+                            <li><a class="dropdown-item" href="/?mode=join">Join</a></li>                      
+                            <li><hr class="dropdown-divider"></li> 
+                            <li><a class="dropdown-item" href="/?mode=existing">Already a Member</a></li> 
+                        <% } %>
+                    </ul> 
+                </div>
+            </div>            
+        </div> 
+    </div> 
+</header>
+<main class="container">
